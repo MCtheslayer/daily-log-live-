@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Daily Log">
+<meta name="theme-color" content="#f5f4f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151517" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Daily Log</title>
+<style>
+:root{
+  --bg:#f5f4f0; --card:#ffffff; --ink:#1c1c1e; --muted:#76767c; --line:#e7e5df; --soft:#efede8;
+  --gym:#e85d2a; --gym-soft:#fdeee7; --food:#2a9a5a; --food-soft:#e6f5ec; --photo:#3a6fd8; --photo-soft:#e8effc;
+  --danger:#d33b3b; --radius:16px;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#151517; --card:#212124; --ink:#f2f2f4; --muted:#9a9aa2; --line:#323236; --soft:#2a2a2e;
+    --gym-soft:#3a2219; --food-soft:#17311f; --photo-soft:#1b2640; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+input,textarea{font:inherit;color:inherit;font-size:16px}
+.hidden{display:none!important}
+
+/* Header */
+header{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(var(--safe-t) + 8px) 12px 8px;border-bottom:1px solid var(--line)}
+.hdr{display:flex;align-items:center;gap:6px}
+.nav-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;color:var(--muted)}
+.nav-btn:active{background:var(--soft)}
+.date-block{flex:1;text-align:center;min-width:0}
+.date-title{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.date-sub{font-size:13px;color:var(--muted)}
+.today-pill{display:inline-block;margin-top:4px;font-size:12px;font-weight:600;color:var(--gym);background:var(--gym-soft);border-radius:999px;padding:3px 10px}
+.icon-row{display:flex;gap:2px}
+.icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--muted)}
+.icon-btn:active{background:var(--soft)}
+.icon-btn svg{width:22px;height:22px}
+.icon-btn.sm{width:34px;height:34px;font-size:20px}
+
+/* Main */
+main{padding:14px 14px calc(var(--safe-b) + 96px);max-width:640px;margin:0 auto}
+.stack{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border-radius:var(--radius);padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.04);border:1px solid var(--line)}
+.card-title{font-weight:700;margin-bottom:8px}
+.section-label{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:8px 4px 0}
+.empty{color:var(--muted);text-align:center;padding:18px 8px}
+.row{display:flex;gap:8px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.txt{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px;outline:none}
+.txt:focus,.num:focus,textarea:focus,.time:focus{border-color:var(--ink)}
+.btn{border-radius:12px;padding:10px 14px;font-weight:600;background:var(--soft);white-space:nowrap}
+.btn:active{opacity:.7}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn.danger{color:var(--danger)}
+.btn.full{width:100%;padding:13px}
+.hint{font-size:13px;color:var(--muted);margin:10px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:15px;background:var(--bg)}
+.chip:active{background:var(--soft)}
+
+/* Gym */
+.ex{border-left:4px solid var(--gym)}
+.ex-head{display:flex;align-items:center;gap:8px}
+.ex-name{flex:1;font-size:18px;font-weight:700;word-break:break-word}
+.last{font-size:14px;background:var(--gym-soft);border-radius:10px;padding:8px 10px;margin:8px 0 10px;display:flex;flex-direction:column;gap:2px}
+.last.muted{background:var(--soft);color:var(--muted)}
+.last-label{font-size:12px;font-weight:600;color:var(--gym);text-transform:uppercase;letter-spacing:.03em}
+.sets{display:flex;flex-direction:column;gap:6px}
+.set-row{display:grid;grid-template-columns:38px 1fr 1fr 34px;gap:8px;align-items:center}
+.set-head{font-size:12px;color:var(--muted);font-weight:600}
+.set-n{width:30px;height:30px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:14px}
+.num{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px;text-align:center;outline:none;font-weight:600}
+.num::placeholder{color:var(--muted);opacity:.55;font-weight:500}
+.ex .row.gap{margin-top:10px;flex-wrap:wrap}
+.trend{font-size:12px;font-weight:700;margin-left:6px}
+.trend.up{color:var(--food)} .trend.down{color:var(--danger)}
+
+/* Food */
+.meal{border-left:4px solid var(--food)}
+.meal.snack{border-left-color:#c8a019}
+.meal-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.meal-name{flex:1;font-size:18px;font-weight:700}
+.time{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:7px 8px;min-width:110px;min-height:38px;outline:none}
+textarea{width:100%;min-height:70px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;resize:vertical;outline:none}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.thumb{width:72px;height:72px;border-radius:12px;overflow:hidden;background:var(--soft);position:relative}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb.add{border:1.5px dashed var(--line);display:grid;place-items:center;color:var(--muted);font-size:12px;text-align:center;line-height:1.2}
+.snack-add{align-self:center;font-size:14px;font-weight:600;color:var(--muted);border:1.5px dashed var(--line);border-radius:999px;padding:6px 14px;margin:-4px 0}
+.snack-add:active{background:var(--soft)}
+
+/* Photos */
+.ph-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ph-slot{border-radius:var(--radius);overflow:hidden;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column}
+.ph-label{font-weight:700;padding:10px 12px 8px;font-size:15px}
+.ph-img{aspect-ratio:3/4;background:var(--soft);display:grid;place-items:center;color:var(--muted);text-align:center;font-size:14px;position:relative;width:100%}
+.ph-img img{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
+.ph-img.add{border:0;cursor:pointer}
+.ph-img .plus{font-size:34px;line-height:1;margin-bottom:4px;color:var(--photo)}
+.ph-actions{display:flex;justify-content:space-between;padding:6px 6px}
+.ph-actions .btn{padding:6px 10px;font-size:14px;background:transparent}
+.cmp-head{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.cmp-row-label{font-size:13px;font-weight:600;color:var(--muted);margin:10px 2px 6px}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp-cell{aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--soft);display:grid;place-items:center;color:var(--muted);font-size:13px;position:relative}
+.cmp-cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.seg .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.date-input{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 10px;font-size:15px}
+
+/* Bottom tabs */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 8px calc(var(--safe-b) + 6px)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:12px;font-weight:600;color:var(--muted);border-radius:12px}
+.tab svg{width:24px;height:24px}
+.tab.on[data-tab=gym]{color:var(--gym)} .tab.on[data-tab=food]{color:var(--food)} .tab.on[data-tab=photos]{color:var(--photo)}
+
+/* Sheets */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:10px 16px calc(var(--safe-b) + 20px);-webkit-overflow-scrolling:touch}
+.grabber{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.sheet-title{font-size:20px;font-weight:700}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px}
+.cal-month{font-weight:700;font-size:17px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-dow{font-size:12px;color:var(--muted);font-weight:600;padding:4px 0}
+.cal-day{aspect-ratio:1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:600;font-size:15px;background:var(--card);border:1px solid var(--line)}
+.cal-day.other{opacity:0}
+.cal-day.today{border:2px solid var(--gym)}
+.cal-day.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cal-day.future{color:var(--muted)}
+.dots{display:flex;gap:3px;height:6px}
+.dot{width:6px;height:6px;border-radius:50%}
+.dot.g{background:var(--gym)} .dot.f{background:var(--food)} .dot.p{background:var(--photo)}
+.legend{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--muted);margin:10px 0 4px}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend .dot{display:inline-block}
+.week-list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.week-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;width:100%}
+.week-item .wd{font-weight:700;font-size:15px}
+.week-item .ws{font-size:13px;color:var(--muted);margin-top:2px}
+
+/* Viewer + toast + banner */
+.viewer{position:fixed;inset:0;z-index:60;background:#000;display:flex;flex-direction:column}
+.viewer img{flex:1;min-height:0;width:100%;object-fit:contain}
+.viewer-bar{display:flex;justify-content:space-between;padding:calc(var(--safe-t) + 8px) 12px 8px}
+.viewer-bar .btn{background:rgba(255,255,255,.15);color:#fff}
+.viewer-foot{padding:10px 12px calc(var(--safe-b) + 12px);display:flex;justify-content:center}
+.viewer-foot .btn{background:rgba(255,255,255,.15);color:#ff8a8a}
+.toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 84px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;z-index:80;max-width:90vw;text-align:center}
+.banner{background:var(--photo-soft);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
+.banner b{display:block;margin-bottom:2px}
+.settings p{color:var(--muted);font-size:14px;margin:6px 2px 12px}
+.settings .btn{margin-bottom:8px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr">
+    <button class="nav-btn" id="prevDay" aria-label="Previous day">‹</button>
+    <div class="date-block">
+      <div class="date-title" id="dateTitle">Today</div>
+      <div class="date-sub" id="dateSub"></div>
+      <button class="today-pill hidden" id="todayPill">Back to today</button>
+    </div>
+    <button class="nav-btn" id="nextDay" aria-label="Next day">›</button>
+    <div class="icon-row">
+      <button class="icon-btn" id="calBtn" aria-label="Calendar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      </button>
+      <button class="icon-btn" id="setBtn" aria-label="Settings and backup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<nav class="tabs">
+  <button class="tab" data-tab="gym">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>Gym
+  </button>
+  <button class="tab" data-tab="food">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6M17 21V3c-2 1-3 4-3 7s1 4 3 4"/></svg>Food
+  </button>
+  <button class="tab" data-tab="photos">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Photos
+  </button>
+</nav>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k === 'value') el.value = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null || kid === false) continue;
+    el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+const pad = n => String(n).padStart(2, '0');
+const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fromKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const todayKey = () => keyOf(new Date());
+const addDays = (k, n) => { const d = fromKey(k); d.setDate(d.getDate() + n); return keyOf(d); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const norm = s => (s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+const fmt = (k, o) => fromKey(k).toLocaleDateString(undefined, o);
+const shortDate = k => fmt(k, { weekday: 'short', month: 'short', day: 'numeric' });
+const nowTime = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+function toast(msg) {
+  const t = h('div', { class: 'toast', text: msg });
+  document.body.append(t);
+  setTimeout(() => t.remove(), 2200);
+}
+
+/* ---------- storage (IndexedDB, on this phone only) ---------- */
+let db;
+function openDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('daily-log', 1);
+    r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('days'); d.createObjectStore('photos'); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+function tx(store, mode, fn) {
+  return new Promise((res, rej) => {
+    const t = db.transaction(store, mode);
+    const req = fn(t.objectStore(store));
+    let out;
+    if (req) req.onsuccess = () => { out = req.result; };
+    t.oncomplete = () => res(out);
+    t.onerror = () => rej(t.error);
+    t.onabort = () => rej(t.error);
+  });
+}
+async function loadAllDays() {
+  const keys = await tx('days', 'readonly', s => s.getAllKeys());
+  const vals = await tx('days', 'readonly', s => s.getAll());
+  keys.forEach((k, i) => { days[k] = vals[i]; });
+}
+
+/* ---------- state ---------- */
+const days = {};
+let cur = todayKey();
+let tab = localStorage.getItem('tab') || 'gym';
+let compareKey = null;
+
+function getDay(k) {
+  if (!days[k]) days[k] = { gym: [], meals: null, photos: {} };
+  const d = days[k];
+  d.gym ||= []; d.photos ||= {};
+  return d;
+}
+function meals(d) {
+  if (!d.meals) d.meals = ['breakfast', 'lunch', 'dinner'].map(type => ({ id: uid(), type, time: '', text: '', photos: [] }));
+  return d.meals;
+}
+const hasGym = d => !!d && (d.gym || []).some(e => e.name);
+const hasFood = d => !!d && (d.meals || []).some(m => (m.text || '').trim() || (m.photos || []).length || m.type === 'snack');
+const hasPhoto = d => !!d && !!(d.photos && (d.photos.morning || d.photos.night));
+const isEmptyDay = d => !hasGym(d) && !hasFood(d) && !hasPhoto(d) && !(d.meals || []).some(m => m.time);
+
+const pending = new Set();
+let saveTimer;
+function save(k = cur) { pending.add(k); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 350); }
+async function flush() {
+  clearTimeout(saveTimer);
+  const ks = [...pending]; pending.clear();
+  for (const k of ks) {
+    const d = days[k];
+    if (!d || isEmptyDay(d)) await tx('days', 'readwrite', s => s.delete(k));
+    else await tx('days', 'readwrite', s => s.put(JSON.parse(JSON.stringify(d)), k));
+  }
+}
+
+/* ---------- photos ---------- */
+const urlCache = {};
+async function photoURL(id) {
+  if (urlCache[id]) return urlCache[id];
+  const b = await tx('photos', 'readonly', s => s.get(id));
+  if (!b) return null;
+  return (urlCache[id] = URL.createObjectURL(b));
+}
+function imgFor(id, alt) {
+  const img = h('img', { alt: alt || '' });
+  photoURL(id).then(u => { if (u) img.src = u; });
+  return img;
+}
+function pickFile(accept = 'image/*') {
+  return new Promise(res => {
+    const inp = h('input', { type: 'file', accept, class: 'hidden' });
+    inp.addEventListener('change', () => { res(inp.files[0] || null); inp.remove(); });
+    document.body.append(inp);
+    inp.click();
+  });
+}
+async function compress(file, max = 1400) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.round(img.naturalWidth * sc), ht = Math.round(img.naturalHeight * sc);
+    const c = h('canvas'); c.width = w; c.height = ht;
+    c.getContext('2d').drawImage(img, 0, 0, w, ht);
+    return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
+  } catch (e) { return file; } finally { URL.revokeObjectURL(url); }
+}
+async function addPhotoFromPicker() {
+  const f = await pickFile();
+  if (!f) return null;
+  const blob = await compress(f);
+  const id = 'p_' + uid();
+  await tx('photos', 'readwrite', s => s.put(blob, id));
+  return id;
+}
+async function deletePhoto(id) {
+  if (!id) return;
+  await tx('photos', 'readwrite', s => s.delete(id));
+  if (urlCache[id]) { URL.revokeObjectURL(urlCache[id]); delete urlCache[id]; }
+}
+function viewPhoto(id, onDelete) {
+  const v = h('div', { class: 'viewer' },
+    h('div', { class: 'viewer-bar' }, h('span'), h('button', { class: 'btn', onclick: () => v.remove() }, 'Done')),
+    imgFor(id),
+    onDelete ? h('div', { class: 'viewer-foot' }, h('button', { class: 'btn', onclick: async () => {
+      if (!confirm('Delete this photo?')) return;
+      await onDelete(); v.remove();
+    } }, 'Delete photo')) : null);
+  document.body.append(v);
+}
+
+/* ---------- gym logic ---------- */
+function lastTime(name, beforeKey) {
+  const n = norm(name);
+  const ks = Object.keys(days).filter(k => k < beforeKey).sort().reverse();
+  for (const k of ks) {
+    const e = (days[k].gym || []).find(e => norm(e.name) === n && e.sets.some(s => s.w !== '' || s.r !== ''));
+    if (e) return { key: k, sets: e.sets.filter(s => s.w !== '' || s.r !== '') };
+  }
+  return null;
+}
+function recentNames() {
+  const seen = new Map();
+  Object.keys(days).sort().reverse().forEach(k => (days[k].gym || []).forEach(e => {
+    const n = norm(e.name); if (n && !seen.has(n)) seen.set(n, e.name.trim());
+  }));
+  return [...seen.values()].slice(0, 40);
+}
+function addExercise(name) {
+  const d = getDay(cur);
+  if (d.gym.some(e => norm(e.name) === norm(name))) { toast('Already on today'); return; }
+  const last = lastTime(name, cur);
+  const n = last ? Math.max(last.sets.length, 1) : 2;
+  const ex = { id: uid(), name: name.trim(), sets: Array.from({ length: n }, () => ({ w: '', r: '' })) };
+  d.gym.push(ex);
+  save(); render();
+  requestAnimationFrame(() => { const el = document.querySelector(`[data-ex="${ex.id}"] .num`); el && el.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+}
+const fmtSet = s => `${s.w || '–'} lb × ${s.r || '–'}`;
+
+function exerciseCard(d, ex) {
+  const last = lastTime(ex.name, cur);
+  const card = h('div', { class: 'card ex', 'data-ex': ex.id });
+  card.append(h('div', { class: 'ex-head' },
+    h('div', { class: 'ex-name', text: ex.name }),
+    h('button', { class: 'icon-btn sm', 'aria-label': 'Remove exercise', onclick: () => {
+      if (!confirm(`Remove "${ex.name}" from this day?`)) return;
+      d.gym = d.gym.filter(e => e !== ex); save(); render();
+    } }, '✕')));
+  if (last) {
+    card.append(h('div', { class: 'last' },
+      h('span', { class: 'last-label', text: `Last time · ${shortDate(last.key)}` }),
+      h('span', { text: last.sets.map(fmtSet).join('   ·   ') })));
+  } else {
+    card.append(h('div', { class: 'last muted', text: 'First time logging this one.' }));
+  }
+  const sets = h('div', { class: 'sets' },
+    h('div', { class: 'set-row set-head' }, h('span', { text: 'Set' }), h('span', { text: 'Weight (lb)' }), h('span', { text: 'Reps' }), h('span')));
+  ex.sets.forEach((s, i) => {
+    const ls = last && last.sets[i];
+    const trend = h('span', { class: 'trend' });
+    const updTrend = () => {
+      trend.textContent = ''; trend.className = 'trend';
+      if (!ls || s.w === '' || s.r === '') return;
+      const a = parseFloat(s.w) * parseFloat(s.r), b = parseFloat(ls.w) * parseFloat(ls.r);
+      if (!isFinite(a) || !isFinite(b) || a === b) return;
+      trend.textContent = a > b ? '▲' : '▼'; trend.classList.add(a > b ? 'up' : 'down');
+    };
+    const w = h('input', { class: 'num', type: 'text', inputmode: 'decimal', placeholder: ls ? ls.w || '0' : '0', value: s.w, 'aria-label': `Set ${i + 1} weight` });
+    w.addEventListener('input', () => { s.w = w.value.trim(); updTrend(); save(); });
+    const r = h('input', { class: 'num', type: 'text', inputmode: 'numeric', placeholder: ls ? ls.r || '0' : '0', value: s.r, 'aria-label': `Set ${i + 1} reps` });
+    r.addEventListener('input', () => { s.r = r.value.trim(); updTrend(); save(); });
+    updTrend();
+    sets.append(h('div', { class: 'set-row' },
+      h('span', { class: 'set-n' }, String(i + 1), trend),
+      w, r,
+      h('button', { class: 'icon-btn sm', 'aria-label': 'Remove set', onclick: () => {
+        if ((s.w || s.r) && !confirm(`Remove set ${i + 1}?`)) return;
+        ex.sets.splice(i, 1); save(); render();
+      } }, '−')));
+  });
+  card.append(sets);
+  const actions = h('div', { class: 'row gap' },
+    h('button', { class: 'btn', onclick: () => { const p = ex.sets[ex.sets.length - 1]; ex.sets.push({ w: p ? p.w : '', r: '' }); save(); render(); } }, '+ Add set'));
+  if (last) actions.append(h('button', { class: 'btn ghost', onclick: () => {
+    last.sets.forEach((ls, i) => { if (!ex.sets[i]) ex.sets[i] = { w: '', r: '' }; if (!ex.sets[i].w) ex.sets[i].w = ls.w; if (!ex.sets[i].r) ex.sets[i].r = ls.r; });
+    save(); render();
+  } }, 'Fill in last time'));
+  card.append(actions);
+  return card;
+}
+
+function renderGym() {
+  const d = getDay(cur);
+  const wrap = h('div', { class: 'stack' });
+  if (!d.gym.length) wrap.append(h('div', { class: 'empty', text: cur === todayKey() ? 'No exercises logged yet today. Add your first one below.' : 'No exercises logged this day.' }));
+  d.gym.forEach(ex => wrap.append(exerciseCard(d, ex)));
+
+  const inp = h('input', { type: 'text', class: 'txt', placeholder: 'Exercise or machine name', enterkeyhint: 'done', autocapitalize: 'words', autocomplete: 'off' });
+  const add = () => { const v = inp.value.trim(); if (v) addExercise(v); };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+  const card = h('div', { class: 'card' },
+    h('div', { class: 'card-title', text: 'Add exercise' }),
+    h('div', { class: 'row' }, inp, h('button', { class: 'btn primary', onclick: add }, 'Add')));
+  const names = recentNames().filter(n => !d.gym.some(e => norm(e.name) === norm(n)));
+  if (names.length) {
+    const chips = h('div', { class: 'chips' }, names.map(n => h('button', { class: 'chip', 'data-n': norm(n), onclick: () => addExercise(n) }, n)));
+    inp.addEventListener('input', () => { const q = norm(inp.value); chips.querySelectorAll('.chip').forEach(c => c.classList.toggle('hidden', !!q && !c.dataset.n.includes(q))); });
+    card.append(h('div', { class: 'hint', text: 'Or tap one you have done before:' }), chips);
+  }
+  wrap.append(card);
+  return wrap;
+}
+
+/* ---------- food ---------- */
+const mealName = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' };
+function mealCard(d, m) {
+  const time = h('input', { type: 'time', class: 'time', value: m.time || '', 'aria-label': 'Time' });
+  time.addEventListener('input', () => { m.time = time.value; save(); });
+  time.addEventListener('change', () => { m.time = time.value; save(); });
+  const ta = h('textarea', { placeholder: m.type === 'snack' ? 'What was the snack?' : 'What did you eat?', value: m.text || '' });
+  ta.value = m.text || '';
+  ta.addEventListener('input', () => { m.text = ta.value; if (!m.time && ta.value.trim()) { m.time = nowTime(); time.value = m.time; } save(); });
+  const thumbs = h('div', { class: 'thumbs' });
+  (m.photos || []).forEach(id => thumbs.append(h('button', { class: 'thumb', 'aria-label': 'View photo', onclick: () => viewPhoto(id, async () => {
+    m.photos = m.photos.filter(x => x !== id); await deletePhoto(id); save(); render();
+  }) }, imgFor(id, 'Food photo'))));
+  thumbs.append(h('button', { class: 'thumb add', onclick: async () => {
+    const id = await addPhotoFromPicker(); if (!id) return;
+    (m.photos ||= []).push(id); if (!m.time) m.time = nowTime(); save(); render();
+  } }, '📷', h('br'), 'Add photo'));
+  return h('div', { class: 'card meal' + (m.type === 'snack' ? ' snack' : '') },
+    h('div', { class: 'meal-head' },
+      h('div', { class: 'meal-name', text: mealName[m.type] || 'Meal' }),
+      time,
+      h('button', { class: 'btn', style: 'padding:7px 10px;font-size:14px', onclick: () => { m.time = nowTime(); time.value = m.time; save(); } }, 'Now'),
+      m.type === 'snack' ? h('button', { class: 'icon-btn sm', 'aria-label': 'Remove snack', onclick: async () => {
+        if (((m.text || '').trim() || (m.photos || []).length) && !confirm('Remove this snack?')) return;
+        for (const id of m.photos || []) await deletePhoto(id);
+        d.meals = d.meals.filter(x => x !== m); save(); render();
+      } }, '✕') : null),
+    ta, thumbs);
+}
+function renderFood() {
+  const d = getDay(cur);
+  const ms = meals(d);
+  const wrap = h('div', { class: 'stack' });
+  const adder = idx => h('button', { class: 'snack-add', onclick: () => {
+    const s = { id: uid(), type: 'snack', time: cur === todayKey() ? nowTime() : '', text: '', photos: [] };
+    d.meals.splice(idx, 0, s); save(); render();
+    requestAnimationFrame(() => { const el = document.querySelectorAll('.meal')[idx]; if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); $('textarea', el).focus(); } });
+  } }, '+ Add snack here');
+  ms.forEach((m, i) => { wrap.append(mealCard(d, m)); wrap.append(adder(i + 1)); });
+  return wrap;
+}
+
+/* ---------- photos ---------- */
+function photoSlot(d, which, label) {
+  const id = d.photos[which];
+  const set = async () => {
+    const nid = await addPhotoFromPicker(); if (!nid) return;
+    if (d.photos[which]) await deletePhoto(d.photos[which]);
+    d.photos[which] = nid; save(); render();
+  };
+  const remove = async () => { await deletePhoto(d.photos[which]); delete d.photos[which]; save(); render(); };
+  if (!id) return h('div', { class: 'ph-slot' }, h('div', { class: 'ph-label', text: label }),
+    h('button', { class: 'ph-img add', onclick: set }, h('div', {}, h('div', { class: 'plus', text: '+' }), `Add ${which} photo`)));
+  return h('div', { class: 'ph-slot' }, h('div', { class: 'ph-label', text: label }),
+    h('button', { class: 'ph-img', onclick: () => viewPhoto(id, remove) }, imgFor(id, label + ' photo')),
+    h('div', { class: 'ph-actions' }, h('button', { class: 'btn', onclick: set }, 'Retake'),
+      h('button', { class: 'btn danger', onclick: () => { if (confirm('Delete this photo?')) remove(); } }, 'Delete')));
+}
+function photoDays() { return Object.keys(days).filter(hasPhoto).sort(); }
+function renderPhotos() {
+  const d = getDay(cur);
+  const wrap = h('div', { class: 'stack' },
+    h('div', { class: 'ph-grid' }, photoSlot(d, 'morning', '☀️ Morning'), photoSlot(d, 'night', '🌙 End of day')));
+
+  // compare
+  const pd = photoDays().filter(k => k !== cur);
+  if (!compareKey || compareKey === cur) {
+    const earlier = pd.filter(k => k < cur);
+    compareKey = earlier.length ? earlier[earlier.length - 1] : addDays(cur, -7);
+  }
+  const opts = [['1 week ago', addDays(cur, -7)], ['1 month ago', keyOf(new Date(fromKey(cur).setMonth(fromKey(cur).getMonth() - 1)))]];
+  if (pd.length) opts.push(['First photo', pd[0]]);
+  const dateIn = h('input', { type: 'date', class: 'date-input', value: compareKey, max: todayKey(), 'aria-label': 'Compare with date' });
+  dateIn.addEventListener('change', () => { if (dateIn.value) { compareKey = dateIn.value; render(); } });
+  const other = days[compareKey] || { photos: {} };
+  const cell = (dd, which) => { const id = dd.photos && dd.photos[which]; return id ? h('button', { class: 'cmp-cell', onclick: () => viewPhoto(id) }, imgFor(id)) : h('div', { class: 'cmp-cell', text: 'No photo' }); };
+  wrap.append(h('div', { class: 'section-label', text: 'Compare progress' }),
+    h('div', { class: 'card' },
+      h('div', { class: 'seg' }, opts.map(([l, k]) => h('button', { class: 'chip' + (k === compareKey ? ' on' : ''), onclick: () => { compareKey = k; render(); } }, l)), dateIn),
+      h('div', { class: 'cmp-head' }, h('span', { text: shortDate(compareKey) }), h('span', { text: shortDate(cur) + (cur === todayKey() ? ' (today)' : '') })),
+      h('div', { class: 'cmp-row-label', text: '☀️ Morning' }),
+      h('div', { class: 'cmp-grid' }, cell(other, 'morning'), cell(d, 'morning')),
+      h('div', { class: 'cmp-row-label', text: '🌙 End of day' }),
+      h('div', { class: 'cmp-grid' }, cell(other, 'night'), cell(d, 'night'))));
+  return wrap;
+}
+
+/* ---------- calendar sheet ---------- */
+function sheet(title, body) {
+  const bd = h('div', { class: 'backdrop', onclick: e => { if (e.target === bd) bd.remove(); } },
+    h('div', { class: 'sheet' }, h('div', { class: 'grabber' }),
+      h('div', { class: 'sheet-head' }, h('div', { class: 'sheet-title', text: title }), h('button', { class: 'btn', onclick: () => bd.remove() }, 'Close')),
+      body));
+  document.body.append(bd);
+  return bd;
+}
+function daySummary(k) {
+  const d = days[k];
+  if (!d || isEmptyDay(d)) return 'Nothing logged';
+  const parts = [];
+  const ex = (d.gym || []).filter(e => e.name).map(e => e.name);
+  if (ex.length) parts.push('🏋️ ' + ex.join(', '));
+  const ms = (d.meals || []).filter(m => (m.text || '').trim() || (m.photos || []).length);
+  if (ms.length) parts.push(`🍽️ ${ms.length} meal${ms.length > 1 ? 's' : ''}/snack${ms.length > 1 ? 's' : ''}`);
+  const p = ['morning', 'night'].filter(w => d.photos && d.photos[w]).length;
+  if (p) parts.push(`📷 ${p} photo${p > 1 ? 's' : ''}`);
+  return parts.join('  ·  ') || 'Nothing logged';
+}
+function openCalendar() {
+  let month = fromKey(cur); month.setDate(1);
+  const body = h('div');
+  const go = k => { bd.remove(); setDay(k); };
+  const draw = () => {
+    body.replaceChildren();
+    const y = month.getFullYear(), mo = month.getMonth();
+    const first = new Date(y, mo, 1).getDay(), count = new Date(y, mo + 1, 0).getDate();
+    const grid = h('div', { class: 'cal-grid' }, ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(x => h('div', { class: 'cal-dow', text: x })));
+    for (let i = 0; i < first; i++) grid.append(h('div', { class: 'cal-day other' }));
+    const tk = todayKey();
+    for (let dn = 1; dn <= count; dn++) {
+      const k = `${y}-${pad(mo + 1)}-${pad(dn)}`, d = days[k];
+      grid.append(h('button', { class: 'cal-day' + (k === tk ? ' today' : '') + (k === cur ? ' sel' : '') + (k > tk ? ' future' : ''), onclick: () => go(k) },
+        String(dn), h('div', { class: 'dots' }, hasGym(d) ? h('span', { class: 'dot g' }) : null, hasFood(d) ? h('span', { class: 'dot f' }) : null, hasPhoto(d) ? h('span', { class: 'dot p' }) : null)));
+    }
+    body.append(
+      h('div', { class: 'cal-nav' },
+        h('button', { class: 'nav-btn', 'aria-label': 'Previous month', onclick: () => { month.setMonth(month.getMonth() - 1); draw(); } }, '‹'),
+        h('div', { class: 'cal-month', text: month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) }),
+        h('button', { class: 'nav-btn', 'aria-label': 'Next month', onclick: () => { month.setMonth(month.getMonth() + 1); draw(); } }, '›')),
+      grid,
+      h('div', { class: 'legend' }, h('span', {}, h('i', { class: 'dot g' }), 'Gym'), h('span', {}, h('i', { class: 'dot f' }), 'Food'), h('span', {}, h('i', { class: 'dot p' }), 'Photos')),
+      h('button', { class: 'btn primary full', style: 'margin:8px 0 4px', onclick: () => go(todayKey()) }, 'Go to today'),
+      h('div', { class: 'section-label', style: 'margin:14px 4px 6px', text: 'Last 7 days' }),
+      h('div', { class: 'week-list' }, Array.from({ length: 7 }, (_, i) => addDays(tk, -i)).map(k =>
+        h('button', { class: 'week-item', onclick: () => go(k) },
+          h('div', { class: 'wd', text: (k === tk ? 'Today · ' : k === addDays(tk, -1) ? 'Yesterday · ' : '') + shortDate(k) }),
+          h('div', { class: 'ws', text: daySummary(k) })))));
+  };
+  draw();
+  const bd = sheet('Calendar', body);
+}
+
+/* ---------- settings / backup ---------- */
+const blobToDataURL = b => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
+async function exportData() {
+  await flush();
+  toast('Preparing backup…');
+  const keys = await tx('photos', 'readonly', s => s.getAllKeys());
+  const blobs = await tx('photos', 'readonly', s => s.getAll());
+  const photos = {};
+  for (let i = 0; i < keys.length; i++) photos[keys[i]] = await blobToDataURL(blobs[i]);
+  const out = {};
+  Object.keys(days).forEach(k => { if (!isEmptyDay(days[k])) out[k] = days[k]; });
+  const blob = new Blob([JSON.stringify({ app: 'daily-log', version: 1, exported: new Date().toISOString(), days: out, photos })], { type: 'application/json' });
+  const name = `daily-log-backup-${todayKey()}.json`;
+  const file = new File([blob], name, { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = h('a', { href: URL.createObjectURL(blob), download: name });
+  document.body.append(a); a.click(); a.remove();
+}
+async function importData() {
+  const f = await pickFile('application/json,.json');
+  if (!f) return;
+  let data;
+  try { data = JSON.parse(await f.text()); } catch (e) { toast('That file is not a Daily Log backup'); return; }
+  if (!data || data.app !== 'daily-log') { toast('That file is not a Daily Log backup'); return; }
+  if (!confirm('Restore this backup? Days in the backup will replace the same days on this phone.')) return;
+  for (const [id, url] of Object.entries(data.photos || {})) {
+    const b = await (await fetch(url)).blob();
+    await tx('photos', 'readwrite', s => s.put(b, id));
+  }
+  for (const [k, d] of Object.entries(data.days || {})) { days[k] = d; await tx('days', 'readwrite', s => s.put(d, k)); }
+  toast('Backup restored'); document.querySelector('.backdrop')?.remove(); render();
+}
+function openSettings() {
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  sheet('Settings', h('div', { class: 'settings' },
+    h('div', { class: 'section-label', text: 'Your data' }),
+    h('p', { text: 'Everything you log, photos included, is saved only on this phone. It is never uploaded anywhere, and nobody else can see it.' }),
+    h('button', { class: 'btn primary full', onclick: exportData }, 'Save a backup'),
+    h('button', { class: 'btn full', onclick: importData }, 'Restore from a backup'),
+    h('p', { text: 'Tip: save a backup every week or two to your Files app or iCloud Drive. If you ever get a new phone or clear Safari, you can restore from it.' }),
+    standalone ? null : h('div', {},
+      h('div', { class: 'section-label', text: 'Put it on your home screen' }),
+      h('p', { text: 'In Safari, tap the Share button (the square with the arrow), scroll down, tap "Add to Home Screen", then tap Add.' }))));
+}
+
+/* ---------- main render ---------- */
+function renderHeader() {
+  const tk = todayKey();
+  const title = cur === tk ? 'Today' : cur === addDays(tk, -1) ? 'Yesterday' : cur === addDays(tk, 1) ? 'Tomorrow' : fmt(cur, { weekday: 'long' });
+  $('#dateTitle').textContent = title;
+  $('#dateSub').textContent = fmt(cur, { weekday: cur === tk || cur === addDays(tk, -1) ? 'long' : undefined, month: 'long', day: 'numeric', year: 'numeric' });
+  $('#todayPill').classList.toggle('hidden', cur === tk);
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === tab));
+}
+function installBanner() {
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (!ios || standalone || localStorage.getItem('hideInstall')) return null;
+  const b = h('div', { class: 'banner' },
+    h('div', { style: 'flex:1' }, h('b', { text: 'Add this app to your home screen' }),
+      'Tap the Share button (square with an arrow) at the bottom of Safari, then "Add to Home Screen".'),
+    h('button', { class: 'icon-btn sm', 'aria-label': 'Dismiss', onclick: () => { localStorage.setItem('hideInstall', '1'); b.remove(); } }, '✕'));
+  return b;
+}
+function render() {
+  renderHeader();
+  const main = $('#main');
+  const y = window.scrollY;
+  main.replaceChildren();
+  const banner = installBanner(); if (banner) main.append(banner);
+  main.append(tab === 'gym' ? renderGym() : tab === 'food' ? renderFood() : renderPhotos());
+  window.scrollTo(0, y);
+}
+function setDay(k) { flush(); cur = k; compareKey = null; window.scrollTo(0, 0); render(); }
+
+$('#prevDay').onclick = () => setDay(addDays(cur, -1));
+$('#nextDay').onclick = () => setDay(addDays(cur, 1));
+$('#todayPill').onclick = () => setDay(todayKey());
+$('#dateTitle').onclick = openCalendar;
+$('#calBtn').onclick = openCalendar;
+$('#setBtn').onclick = openSettings;
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { tab = t.dataset.tab; localStorage.setItem('tab', tab); window.scrollTo(0, 0); render(); });
+
+// Always come back to today: when the app is reopened after a while (or the date changed), jump to today.
+let hiddenAt = 0, hiddenDay = todayKey();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); hiddenDay = todayKey(); flush(); }
+  else if (hiddenAt && (Date.now() - hiddenAt > 10 * 60 * 1000 || hiddenDay !== todayKey())) {
+    document.querySelectorAll('.backdrop,.viewer').forEach(e => e.remove());
+    setDay(todayKey());
+  }
+});
+window.addEventListener('pagehide', flush);
+
+(async () => {
+  try {
+    db = await openDB();
+    await loadAllDays();
+  } catch (e) {
+    $('#main').replaceChildren(h('div', { class: 'card empty', text: 'This browser could not open storage. If you are in Private Browsing, switch to a normal Safari tab.' }));
+    return;
+  }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  cur = todayKey();
+  render();
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
