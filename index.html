@@ -439,7 +439,7 @@ function renderGym() {
   if (!d.gym.length) wrap.append(h('div', { class: 'empty', text: cur === todayKey() ? 'No exercises logged yet today. Add your first one below.' : 'No exercises logged this day.' }));
   d.gym.forEach(ex => wrap.append(exerciseCard(d, ex)));
 
-  const inp = h('input', { type: 'text', class: 'txt', placeholder: 'Exercise name (weight &amp; reps go next)', enterkeyhint: 'done', autocapitalize: 'words', autocomplete: 'off' });
+  const inp = h('input', { type: 'text', class: 'txt', placeholder: 'Exercise name (weight & reps go next)', enterkeyhint: 'done', autocapitalize: 'words', autocomplete: 'off' });
   const add = () => { const v = inp.value.trim(); if (v) addExercise(v); };
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
   const card = h('div', { class: 'card' },
