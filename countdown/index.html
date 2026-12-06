@@ -51,12 +51,19 @@ main{padding:calc(var(--safe-t) + 18px) 14px calc(var(--safe-b) + 28px);max-widt
 .d.goal{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
 .d.goal::before{content:"★";position:absolute;top:-6px;right:-2px;font-size:13px;color:var(--accent)}
 .d.after{color:var(--past);opacity:.5;font-weight:500}
+.hidden{display:none!important}
 .party{font-size:56px;margin-top:6px}
+.totals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.totals div{background:var(--accent-soft);border-radius:14px;padding:14px 8px;text-align:center}
+.totals b{display:block;font-size:30px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.totals span{font-size:13px;color:var(--muted)}
+.extra h2{font-size:18px;margin:0}
 </style>
 </head>
 <body>
 <main>
   <section class="card hero" id="hero"></section>
+  <section class="card extra" id="totals"></section>
   <div id="months"></div>
 </main>
 <script>
@@ -88,6 +95,13 @@ function render(){
   const today = midnight(now);
   const left = daysBetween(today, goal);
   const hero = document.getElementById('hero');
+
+  const msLeft = Math.max(0, goal - now);
+  const totals = document.getElementById('totals');
+  if (left === 0) totals.classList.add('hidden');
+  else totals.innerHTML = `<h2>Or if you count it in…</h2><div class="totals">
+      <div><b>${Math.floor(msLeft / 3600000).toLocaleString()}</b><span>hours</span></div>
+      <div><b>${Math.floor(msLeft / 60000).toLocaleString()}</b><span>minutes</span></div></div>`;
 
   if (left === 0){
     hero.innerHTML = `<div class="label">Today is</div><div class="big" style="font-size:56px">February 1st</div><div class="party">🎉</div><div class="sub">You made it.</div>`;
